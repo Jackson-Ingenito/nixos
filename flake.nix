@@ -1,8 +1,7 @@
 {
   description = "Jackson's machines: surface, mantle, core";
 
-
-    inputs = {
+  inputs = {
     nixpkgs.url = "nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager = {
@@ -29,6 +28,7 @@
           (./hosts + "/${name}")       # hosts/<name>/default.nix
           ./modules/common.nix
           ./modules/desktop.nix
+          ./modules/ssh.nix
           home-manager.nixosModules.home-manager
           {
             home-manager = {
@@ -44,8 +44,8 @@
     {
       nixosConfigurations = {
         surface = mkHost "surface";
-        # mantle = mkHost "mantle";   # step 2
-        # core   = mkHost "core";     # later
+        mantle  = mkHost "mantle";
+        # core  = mkHost "core";      # later
       };
     };
 }
