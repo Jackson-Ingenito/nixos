@@ -1,13 +1,12 @@
 {
   description = "Jackson's machines: surface, mantle, core";
 
-  # Step 1 keeps the exact inputs (and flake.lock) the Surface already uses,
-  # so the restructured config builds the same system. The 26.11 upgrade is a separate step.
-  inputs = {
-    nixpkgs.url = "nixpkgs/nixos-26.05";
+
+    inputs = {
+    nixpkgs.url = "nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
