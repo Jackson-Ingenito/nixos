@@ -1,0 +1,47 @@
+#!/bin/sh
+# eyeball - run the ASCII eye from any terminal.
+#
+#   eyeball          draw it in this terminal (q quits)
+#   eyeball -w       open it in its own fullscreen Alacritty window
+#
+# Settings (optional, set before the command):
+#   EYEBALL_DIR=...      where eye2.py lives   (default ~/Programs/eyeball)
+#   EYE_FONT_SIZE=12     font size for -w      (default 10; bigger = chunkier)
+
+DIR="${EYEBALL_DIR:-$HOME/Programs/eyeball}"
+SCRIPT="$DIR/eye2.py"
+
+if [ ! -f "$SCRIPT" ]; then
+    echo "eyeball: can't find $SCRIPT" >&2
+    exit 1
+fi
+
+case "$1" in
+    -w|--window)
+        shift
+        SIZE="${EYE_FONT_SIZE:-10}"
+        case "$SIZE" in *.*) ;; *) SIZE="$SIZE.0" ;; esac   # Alacritty wants a decimal
+        # the new window runs this same command without -w
+        exec alacritty --class ascii-eye \
+            -o "font.size=$SIZE" \
+            -o 'window.startup_mode="Fullscreen"' \
+            -o 'window.padding.x=0' \
+            -o 'window.padding.y=0' \
+            -o 'colors.primary.background="#000000"' \
+            -e "$(readlink -f "$0")" "$@"
+        ;;
+    -h|--help)
+        sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+        exit 0
+        ;;
+esac
+
+# Use a Python that already has numpy if there is one; otherwise let Nix supply it.
+if command -v python3 >/dev/null 2>&1 && python3 -c 'import numpy' 2>/dev/null; then
+    exec python3 "$SCRIPT" "$@"
+fi
+if command -v nix-shell >/dev/null 2>&1; then
+    exec nix-shell -p "python3.withPackages (ps: [ ps.numpy ])" --run "python3 \"$SCRIPT\""
+fi
+echo "eyeball: needs Python 3 with numpy (or Nix to provide it)" >&2
+exit 1
